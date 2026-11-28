@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { career, questions, journeyStops, agentReplay, sideProjects, brandMarks } from '../src/content.mjs';
 import { monthIndex, spanPosition } from '../src/trace.mjs';
 
@@ -85,6 +86,11 @@ test('resume download preserves the provided source PDF byte-for-byte', async ()
   const source = await readFile(new URL('../src/assets/anuj-arora-resume.pdf', import.meta.url));
   const download = await readFile(new URL('../dist/assets/anuj-arora-resume.pdf', import.meta.url));
   assert.deepEqual(download, source);
+  const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const version = createHash('sha256').update(source).digest('hex').slice(0, 12);
+  const links = [...html.matchAll(/href="(\.\/assets\/anuj-arora-resume\.pdf[^\"]*)"/g)];
+  assert.ok(links.length >= 2);
+  for (const [, href] of links) assert.equal(new URL(href, 'https://anujiuee.github.io').searchParams.get('v'), version);
 });
 
 test('personal projects link to their repositories and keep the cost claim framed as a goal', async () => {
@@ -158,7 +164,4 @@ test('full reels stay local and the site uses the supported career and retrieval
   assert.doesNotMatch(html, /hybrid retrieval|trail asks for the same things a production system/i);
   assert.ok((await readFile(new URL('../dist/assets/logos/iit-roorkee.webp', import.meta.url))).length < 15_000);
   assert.match(html, /brand-mark paytm-mark/);
-  const resume = await readFile(new URL('../resume/anuj_resume_web.tex', import.meta.url), 'utf8');
-  assert.match(resume, /RAG \(semantic retrieval\)/);
-  assert.doesNotMatch(resume, /hybrid retriev/i);
 });

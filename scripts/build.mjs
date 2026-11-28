@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile, copyFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { career, profile, questions, skillGroups, caseStudy, journeyStops, agentReplay, sideProjects, beliefs, now, askMeAbout, agentDecisions, brandMarks } from '../src/content.mjs';
 import { renderJourney, renderProjects, renderBeliefs, renderBrandMark } from './journey-markup.mjs';
 import { spanPosition } from '../src/trace.mjs';
@@ -8,7 +9,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const e = escapeHtml;
 const emailLink = `mailto:${profile.email}`;
-const resumeLink = './assets/anuj-arora-resume.pdf';
+const resumeBytes = await readFile(`${root}src/assets/anuj-arora-resume.pdf`);
+const resumeVersion = createHash('sha256').update(resumeBytes).digest('hex').slice(0, 12);
+const resumeLink = `./assets/anuj-arora-resume.pdf?v=${resumeVersion}`;
 
 const spans = [...career].reverse().map((item) => {
   const { left, width } = spanPosition(item.start, item.end);
@@ -85,7 +88,7 @@ await mkdir(`${root}tmp`, { recursive: true });
 await writeFile(`${root}dist/index.html`, html);
 for (const name of ['styles.css', 'app.js', 'journey.css', 'journey.js']) await writeFile(`${root}dist/${name}`, await readFile(`${root}src/${name}`));
 await writeFile(`${root}dist/assets/favicon.svg`, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#10151d"/><path d="M16 21h19v25H16V33h19" fill="none" stroke="#d9e2ed" stroke-width="5"/><circle cx="47" cy="26" r="3" fill="#b7f47c"/><circle cx="47" cy="41" r="3" fill="#b7f47c"/></svg>');
-await copyFile(`${root}src/assets/anuj-arora-resume.pdf`, `${root}dist/assets/anuj-arora-resume.pdf`);
+await writeFile(`${root}dist/assets/anuj-arora-resume.pdf`, resumeBytes);
 for (const name of ['anuj-hiking.jpg', 'anuj-portrait.jpg', 'social-preview.png']) await copyFile(`${root}src/assets/${name}`, `${root}dist/assets/${name}`);
 await mkdir(`${root}dist/assets/reels`, { recursive: true });
 for (const name of await readdir(`${root}src/assets/reels`)) await copyFile(`${root}src/assets/reels/${name}`, `${root}dist/assets/reels/${name}`);

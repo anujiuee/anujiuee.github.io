@@ -67,11 +67,11 @@ The icons are decorative and are copied into `dist/assets/project-icons/` by the
 
 ## Personal content
 
-The engineering-decision foldout is rendered from `agentDecisions` in `src/content.mjs`. The published Hindi Delhi AQI explainer is selectable alongside the English reels, including from the opening shortcut. The NewsStudio phone remains illustrative until a finished bulletin is supplied. The hiking copy is a short personal introduction, pending a specific memory from the user. Retrieval wording uses semantic retrieval consistently with the supplied engineering notes and website resume source.
+The engineering-decision foldout is rendered from `agentDecisions` in `src/content.mjs`. The published Hindi Delhi AQI explainer is selectable alongside the English reels, including from the opening shortcut. The NewsStudio phone remains illustrative until a finished bulletin is supplied. The hiking copy is a short personal introduction, pending a specific memory from the user. The site case study uses the supplied engineering notes; resume downloads preserve the latest user-provided PDF without rewriting its content.
 
 ## Original resume
 
-`src/assets/anuj-arora-resume.pdf` is the website copy of the resume (text header without icons), compiled from `resume/anuj_resume_web.tex`. The build copies it unchanged to `dist/assets/anuj-arora-resume.pdf`, and the tests check that both files match. To replace it, recompile the LaTeX source or drop in a new PDF at the same path and rebuild.
+`src/assets/anuj-arora-resume.pdf` is an exact copy of the updated `Documents/AnujArora_resume.pdf` supplied on 2026-11-28. The build publishes the same bytes to `dist/assets/anuj-arora-resume.pdf`, and the tests check that both files match. Download links include a version derived from the PDF contents so a replaced resume gets a fresh URL. To update it, replace the source PDF and rebuild. `resume/anuj_resume_web.tex` is an older draft and is not the source of the current download.
 
 ## Checks
 
