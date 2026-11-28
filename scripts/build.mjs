@@ -12,6 +12,8 @@ const emailLink = `mailto:${profile.email}`;
 const resumeBytes = await readFile(`${root}src/assets/anuj-arora-resume.pdf`);
 const resumeVersion = createHash('sha256').update(resumeBytes).digest('hex').slice(0, 12);
 const resumeLink = `./assets/anuj-arora-resume.pdf?v=${resumeVersion}`;
+const faviconBytes = await readFile(`${root}src/assets/favicon.svg`);
+const faviconVersion = createHash('sha256').update(faviconBytes).digest('hex').slice(0, 12);
 
 const spans = [...career].reverse().map((item) => {
   const { left, width } = spanPosition(item.start, item.end);
@@ -40,7 +42,7 @@ const html = `<!doctype html>
   <meta property="og:title" content="Anuj Arora — Backend engineer &amp; tech lead"><meta property="og:description" content="${e(profile.description)}"><meta property="og:type" content="website"><meta property="og:image" content="https://anujiuee.github.io/assets/social-preview.png">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Anuj Arora, backend engineer and tech lead at Wayfair, with a photo of him hiking.">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Anuj Arora — Backend engineer &amp; tech lead"><meta name="twitter:image" content="https://anujiuee.github.io/assets/social-preview.png">
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=${faviconVersion}">
   <script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');</script>
   <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./journey.css"><script defer src="./app.js"></script><script defer src="./journey.js"></script>
 </head>
@@ -87,7 +89,7 @@ await mkdir(`${root}dist/assets`, { recursive: true });
 await mkdir(`${root}tmp`, { recursive: true });
 await writeFile(`${root}dist/index.html`, html);
 for (const name of ['styles.css', 'app.js', 'journey.css', 'journey.js']) await writeFile(`${root}dist/${name}`, await readFile(`${root}src/${name}`));
-await writeFile(`${root}dist/assets/favicon.svg`, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#10151d"/><path d="M16 21h19v25H16V33h19" fill="none" stroke="#d9e2ed" stroke-width="5"/><circle cx="47" cy="26" r="3" fill="#b7f47c"/><circle cx="47" cy="41" r="3" fill="#b7f47c"/></svg>');
+await writeFile(`${root}dist/assets/favicon.svg`, faviconBytes);
 await writeFile(`${root}dist/assets/anuj-arora-resume.pdf`, resumeBytes);
 for (const name of ['anuj-hiking.jpg', 'anuj-portrait.jpg', 'social-preview.png']) await copyFile(`${root}src/assets/${name}`, `${root}dist/assets/${name}`);
 await mkdir(`${root}dist/assets/reels`, { recursive: true });
