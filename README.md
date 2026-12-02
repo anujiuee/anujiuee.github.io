@@ -67,7 +67,7 @@ The icons are decorative and are copied into `dist/assets/project-icons/` by the
 
 ## Personal content
 
-The engineering-decision foldout is rendered from `agentDecisions` in `src/content.mjs`. The published Hindi Delhi AQI explainer is selectable alongside the English reels, including from the opening shortcut. The NewsStudio phone remains illustrative until a finished bulletin is supplied. The hiking copy is a short personal introduction, pending a specific memory from the user. The site case study uses the supplied engineering notes; resume downloads preserve the latest user-provided PDF without rewriting its content.
+The engineering-decision foldout is rendered from `agentDecisions` in `src/content.mjs`. The published Hindi Delhi AQI explainer is selectable alongside the English reels, including from the opening shortcut. The NewsStudio phone showcases the published 29 November and 2 December Hindi bulletins, newest first. The hiking copy is a short personal introduction, pending a specific memory from the user. The site case study uses the supplied engineering notes; resume downloads preserve the latest user-provided PDF without rewriting its content.
 
 ## Original resume
 

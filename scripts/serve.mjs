@@ -28,6 +28,12 @@ const assets = new Map([
   ['/assets/reels/delhi-aqi.mp4', ['assets/reels/delhi-aqi.mp4', 'video/mp4']],
   ['/assets/reels/delhi-aqi-full.mp4', ['assets/reels/delhi-aqi-full.mp4', 'video/mp4']],
   ['/assets/reels/delhi-aqi.jpg', ['assets/reels/delhi-aqi.jpg', 'image/jpeg']],
+  ['/assets/reels/news-2026-12-02.mp4', ['assets/reels/news-2026-12-02.mp4', 'video/mp4']],
+  ['/assets/reels/news-2026-12-02-full.mp4', ['assets/reels/news-2026-12-02-full.mp4', 'video/mp4']],
+  ['/assets/reels/news-2026-12-02.jpg', ['assets/reels/news-2026-12-02.jpg', 'image/jpeg']],
+  ['/assets/reels/news-2026-11-29.mp4', ['assets/reels/news-2026-11-29.mp4', 'video/mp4']],
+  ['/assets/reels/news-2026-11-29-full.mp4', ['assets/reels/news-2026-11-29-full.mp4', 'video/mp4']],
+  ['/assets/reels/news-2026-11-29.jpg', ['assets/reels/news-2026-11-29.jpg', 'image/jpeg']],
 
   ['/assets/logos/iit-roorkee.webp', ['assets/logos/iit-roorkee.webp', 'image/webp']],
   ['/assets/logos/target.png', ['assets/logos/target.png', 'image/png']],

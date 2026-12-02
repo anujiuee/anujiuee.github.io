@@ -77,29 +77,51 @@ try {
     assert.ok(await icon.evaluate(image => image.naturalWidth > 0));
   }
   await page.locator('[data-reel-select="robot-dogs"]').click();
-  assert.equal(await page.locator('[data-reel][aria-pressed="true"]').getAttribute('data-reel'), 'robot-dogs');
-  assert.match(await page.locator('[data-reel-full]').getAttribute('href'), /robot-dogs-full\.mp4$/);
-  await page.waitForFunction(() => !document.querySelector('[data-reel-video]').paused);
-  await page.locator('[data-reel-toggle]').click();
-  assert.equal(await page.locator('[data-reel-video]').evaluate(el => el.paused), true);
-  await page.locator('[data-reel-sound]').click();
-  assert.equal(await page.locator('[data-reel-video]').evaluate(el => el.paused), true, 'unmuting preserves an explicit pause');
+  const techReels = page.locator('#project-reelstudio [data-reel-player]');
+  assert.equal(await techReels.locator('[data-reel][aria-pressed="true"]').getAttribute('data-reel'), 'robot-dogs');
+  assert.match(await techReels.locator('[data-reel-full]').getAttribute('href'), /robot-dogs-full\.mp4$/);
+  await page.waitForFunction(() => !document.querySelector('#project-reelstudio [data-reel-video]').paused);
+  await techReels.locator('[data-reel-toggle]').click();
+  assert.equal(await techReels.locator('[data-reel-video]').evaluate(el => el.paused), true);
+  await techReels.locator('[data-reel-sound]').click();
+  assert.equal(await techReels.locator('[data-reel-video]').evaluate(el => el.paused), true, 'unmuting preserves an explicit pause');
   await page.locator('[data-reel-select="delhi-aqi"]').click();
-  assert.equal(await page.locator('[data-reel][aria-pressed="true"]').getAttribute('data-reel'), 'delhi-aqi');
-  assert.equal(await page.locator('[data-reel-title]').getAttribute('lang'), 'hi');
-  assert.match(await page.locator('[data-reel-full]').getAttribute('href'), /delhi-aqi-full\.mp4$/);
+  assert.equal(await techReels.locator('[data-reel][aria-pressed="true"]').getAttribute('data-reel'), 'delhi-aqi');
+  assert.equal(await techReels.locator('[data-reel-title]').getAttribute('lang'), 'hi');
+  assert.match(await techReels.locator('[data-reel-full]').getAttribute('href'), /delhi-aqi-full\.mp4$/);
   assert.equal(await page.locator('#projects a[href*="instagram.com"], #projects a[href*="youtube.com"], #projects a[href*="youtu.be"]').count(), 0);
-  assert.match(await page.locator('[data-reel-video]').getAttribute('src'), /delhi-aqi\.mp4$/);
+  assert.match(await techReels.locator('[data-reel-video]').getAttribute('src'), /delhi-aqi\.mp4$/);
   assert.equal(fullVideoRequests.length, 0, 'full reels must load only when requested');
   const [fullReel] = await Promise.all([
     context.waitForEvent('page'),
-    page.locator('[data-reel-full]').click(),
+    techReels.locator('[data-reel-full]').click(),
   ]);
   await fullReel.waitForLoadState('domcontentloaded');
   await fullReel.waitForFunction(() => document.querySelector('video')?.duration > 14);
   await fullReel.locator('video').evaluate(video => { video.pause(); video.currentTime = 20; });
   await fullReel.waitForFunction(() => document.querySelector('video').currentTime >= 20 && !document.querySelector('video').seeking);
   await fullReel.close();
+
+  const fullRequestsBeforeNews = fullVideoRequests.length;
+  const newsReels = page.locator('#project-newsstudio [data-reel-player]');
+  const newsVideo = newsReels.locator('[data-reel-video]');
+  assert.equal(await newsReels.locator('[data-reel-date]').textContent(), 'Dec 2, 2026');
+  assert.match(await newsReels.locator('[data-reel-full]').getAttribute('href'), /news-2026-12-02-full\.mp4$/);
+  const earlierNews = newsReels.getByRole('button', { name: 'आज की टॉप 10 खबरें' });
+  await earlierNews.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await earlierNews.getAttribute('aria-pressed'), 'true');
+  assert.equal(await newsReels.locator('[data-reel-date]').textContent(), 'Nov 29, 2026');
+  assert.equal(await newsReels.locator('[data-reel-title]').getAttribute('lang'), 'hi');
+  assert.match(await newsReels.locator('[data-reel-full]').getAttribute('href'), /news-2026-11-29-full\.mp4$/);
+  assert.match(await newsVideo.getAttribute('src'), /news-2026-11-29\.mp4$/);
+  await page.waitForFunction(() => {
+    const video = document.querySelector('#project-newsstudio [data-reel-video]');
+    return video.currentSrc.endsWith('news-2026-11-29.mp4') && video.videoWidth === 540 && video.videoHeight === 960;
+  });
+  assert.equal(await newsVideo.evaluate(el => getComputedStyle(el).objectFit), 'contain');
+  assert.equal(await techReels.locator('[data-reel][aria-pressed="true"]').getAttribute('data-reel'), 'delhi-aqi');
+  assert.equal(fullVideoRequests.length, fullRequestsBeforeNews, 'switching the news reel picker only requests previews');
   await page.locator('.decisions > summary').click();
   assert.ok(await page.getByText('How I measured the 40%', { exact: true }).isVisible());
   await page.locator('.decisions > summary').click();
@@ -133,7 +155,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForFunction(() => !document.documentElement.classList.contains('motion'));
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
-  assert.equal(await page.locator('[data-reel-video]').evaluate(el => el.controls && el.paused), true);
+  assert.equal(await techReels.locator('[data-reel-video]').evaluate(el => el.controls && el.paused), true);
   for (const path of ['/', '/styles.css', '/app.js', '/journey.js', '/journey.css', '/assets/favicon.svg', '/assets/anuj-arora-resume.pdf', '/assets/reels/delhi-aqi.mp4', '/assets/logos/iit-roorkee.webp', '/assets/logos/target.png', '/assets/logos/paytm-money.svg', '/assets/logos/curefit.png', '/assets/logos/wayfair.png']) {
     assert.equal((await context.request.get(`http://127.0.0.1:4173${path}`)).status(), 200, path);
   }
@@ -144,7 +166,7 @@ try {
     assert.match(response.headers()['content-type'], /image\/jpeg/);
   }
   assert.equal((await context.request.get('http://127.0.0.1:4173/.git/config')).status(), 404);
-  for (const id of ['drug-design', 'robot-dogs', 'delhi-aqi', 'claude-finance']) {
+  for (const id of ['drug-design', 'robot-dogs', 'delhi-aqi', 'claude-finance', 'news-2026-12-02', 'news-2026-11-29']) {
     const url = `http://127.0.0.1:4173/assets/reels/${id}-full.mp4`;
     const head = await context.request.head(url);
     assert.equal(head.status(), 200);
@@ -208,7 +230,8 @@ try {
   await reducedPage.goto('http://127.0.0.1:4173/');
   assert.equal(await reducedPage.locator('[data-alert-count]').textContent(), '15');
   assert.equal(await reducedPage.locator('[data-hud-status]').textContent(), 'Career overview');
-  assert.equal(await reducedPage.locator('[data-reel-video]').evaluate(el => el.controls && el.paused), true);
+  assert.ok(await reducedPage.locator('[data-reel-video]').evaluateAll(videos =>
+    videos.length === 2 && videos.every(video => video.controls && video.paused)));
   assert.equal(await reducedPage.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0);
   assert.deepEqual(errors, []);
 
